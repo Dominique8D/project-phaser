@@ -1,4 +1,15 @@
 export const WORLD_HEIGHT = 100000;
+export const MAX_FALL_SPEED = 3000;
+export const IMPACT_SPEED_EXPONENT = 3;
+
+export const CAMERA_SHAKE_CONFIG = {
+  duration: 250,
+  minIntensity: 0.0001,
+  maxIntensity: 0.04,
+  springLandingIntensity: 0.0001,
+  springLandingMaxSpeedRatio: 0.3,
+  intensityExponent: IMPACT_SPEED_EXPONENT,
+};
 
 export const TOTAL_DIGITS = 5;
 export const MAX_SCORE = parseInt('9'.repeat(TOTAL_DIGITS));

@@ -7,6 +7,12 @@ export const GAME_COLORS = {
   endlessGroundColor: 0x3f8f3a,
   endlessGroundLightColor: 0x86d957,
   endlessGroundDarkColor: 0x24622f,
+  endlessGroundDebrisBrownColor: 0x8b5e3c,
+  endlessGroundDustDarkGrayColor: 0x4d4d4d,
+  endlessGroundDustBrownColor: 0x795b43,
+  endlessCloudDecorationColor: 0xf4fbff,
   endlessCeilingColor: 0xf3f5fa,
   endlessCeilingHighlightColor: 0xffffff,
+  endlessCeilingDebrisLightGrayColor: 0xd9dce1,
+  endlessCeilingDustGrayColor: 0x979ba0,
 };

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { EventTypes } from '../EventTypes';
 import { EventBus } from '../EventBus';
+import { MAX_FALL_SPEED } from '../utils/game-consts';
 
 enum PlayerState {
   Idle = 'idle',
@@ -8,14 +9,21 @@ enum PlayerState {
   Jump = 'jump',
 }
 
+export type PlayerImpact = {
+  verticalSpeed: number;
+  isSpringLanding: boolean;
+};
+
 export class Player extends Phaser.Physics.Arcade.Sprite {
   readonly jumpPower: number = 600;
-  readonly maxFallSpeed: number = 3000;
+  readonly maxFallSpeed: number = MAX_FALL_SPEED;
   currentState: PlayerState = PlayerState.Idle;
   bodyRef: Phaser.Physics.Arcade.Body;
 
   reverseMode: boolean = false;
   firstUpdateDone: boolean = false;
+  private lastAirborneVerticalSpeed: number = 0;
+  private springLaunchPending: boolean = false;
 
   wasOnGround: boolean = false;
   wasOnCeiling: boolean = false;
@@ -66,6 +74,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.lastPointerX = targetX;
     }
 
+    if (!this.bodyRef.blocked.down && !this.bodyRef.blocked.up) {
+      this.lastAirborneVerticalSpeed = Math.abs(this.bodyRef.velocity.y);
+    }
     this.updateGravityFlipLogic();
     this.updateState();
   }
@@ -74,16 +85,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return this.reverseMode ? this.bodyRef.blocked.up : this.bodyRef.blocked.down;
   }
 
-  private getJumpVelocity(ignoreGround: boolean): number {
-    const base = this.jumpPower * (ignoreGround ? 1.25 : 1);
+  private getJumpVelocity(isSpringLaunch: boolean): number {
+    const base = this.jumpPower * (isSpringLaunch ? 1.25 : 1);
     return this.reverseMode ? base : -base;
   }
 
-  public jump(ignoreGround: boolean = false) {
-    if (this.isOnSurface() || ignoreGround) {
+  public jump(isSpringLaunch: boolean = false) {
+    if (this.isOnSurface() || isSpringLaunch) {
+      this.springLaunchPending = isSpringLaunch;
+      this.lastAirborneVerticalSpeed = 0;
       this.setVelocityY(0);
-      this.setVelocityY(this.getJumpVelocity(ignoreGround));
-      if (!ignoreGround) EventBus.emit(EventTypes.PLAYER_JUMP);
+      this.setVelocityY(this.getJumpVelocity(isSpringLaunch));
+      if (!isSpringLaunch) EventBus.emit(EventTypes.PLAYER_JUMP);
     }
   }
 
@@ -116,10 +129,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.wasOnGround = true;
 
       if (!this.reverseMode) {
-        EventBus.emit(EventTypes.PLAYER_LANDED);
+        this.emitImpact(EventTypes.PLAYER_LANDED);
       } else {
         this.flipGravity();
-        EventBus.emit(EventTypes.PLAYER_LANDED);
+        this.emitImpact(EventTypes.PLAYER_LANDED);
       }
     }
 
@@ -132,15 +145,26 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
       if (!this.reverseMode) {
         this.flipGravity();
-        EventBus.emit(EventTypes.PLAYER_HIT_CEILING);
+        this.emitImpact(EventTypes.PLAYER_HIT_CEILING);
       } else {
-        EventBus.emit(EventTypes.PLAYER_HIT_CEILING);
+        this.emitImpact(EventTypes.PLAYER_HIT_CEILING);
       }
     }
 
     if (!touchingCeiling) {
       this.wasOnCeiling = false;
     }
+  }
+
+  private emitImpact(eventType: string) {
+    const impact: PlayerImpact = {
+      verticalSpeed: this.lastAirborneVerticalSpeed,
+      isSpringLanding:
+        eventType === EventTypes.PLAYER_LANDED && this.springLaunchPending,
+    };
+    this.lastAirborneVerticalSpeed = 0;
+    if (eventType === EventTypes.PLAYER_LANDED) this.springLaunchPending = false;
+    EventBus.emit(eventType, impact);
   }
 
   updateState() {

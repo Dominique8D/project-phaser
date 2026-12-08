@@ -32,6 +32,8 @@ export class MusicManager {
 
     EventBus.on(EventTypes.GAME_PAUSE, () => this.pauseMusic());
     EventBus.on(EventTypes.GAME_RESUME, () => this.resumeMusic());
+    EventBus.on(EventTypes.PLAYER_LANDED, this.handlePlayerImpact, this);
+    EventBus.on(EventTypes.PLAYER_HIT_CEILING, this.handlePlayerImpact, this);
   }
 
   private registerCleanup(): void {
@@ -42,6 +44,8 @@ export class MusicManager {
 
       EventBus.off(EventTypes.GAME_PAUSE);
       EventBus.off(EventTypes.GAME_RESUME);
+      EventBus.off(EventTypes.PLAYER_LANDED, this.handlePlayerImpact, this);
+      EventBus.off(EventTypes.PLAYER_HIT_CEILING, this.handlePlayerImpact, this);
 
       this.stopCurrentMusic();
     });
@@ -78,5 +82,10 @@ export class MusicManager {
     if (this.lastPlayedEvent) {
       this.playMusic(this.lastPlayedEvent);
     }
+  }
+
+  private handlePlayerImpact(): void {
+    this.stopCurrentMusic();
+    this.lastPlayedEvent = undefined;
   }
 }
