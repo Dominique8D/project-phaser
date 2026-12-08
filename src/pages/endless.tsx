@@ -6,6 +6,7 @@ import { IRefPhaserGame } from '../game-consts/game-interfaces';
 import EndlessStartContent from './endless-components.tsx/endless-start-content';
 import { EventBus } from '../endless_game/EventBus';
 import { EventTypes } from '../endless_game/EventTypes';
+import { MAIN_GAME_ID } from '../game-consts/game-consts';
 
 const EndlessGamePage = () => {
   const { t } = useLangTranslation('endlessGame');
@@ -19,12 +20,14 @@ const EndlessGamePage = () => {
 
   const gameTranslations = {
     title: t('title'),
-    gameOver: t('gameOver'),
+    startPrompt: t('startPrompt'),
   };
 
   // Handle pause
   useEffect(() => {
     const handleInput = (event: PointerEvent) => {
+      if (activeScene?.scene.key !== MAIN_GAME_ID) return;
+
       const target = event.target as HTMLElement;
       const isCanvas = target.closest('canvas') !== null;
 
@@ -46,7 +49,7 @@ const EndlessGamePage = () => {
     return () => {
       document.removeEventListener('pointerdown', handleInput);
     };
-  }, [isPaused]);
+  }, [activeScene, isPaused]);
 
   return (
     <GameLayout

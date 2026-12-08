@@ -31,6 +31,8 @@ The React and Phaser sides share the Endless game's `EventBus`. When a Phaser sc
 
 The Endless page also listens for pointer input: clicking outside the Phaser canvas emits `GAME_PAUSE`, while clicking the canvas resumes a paused game with `GAME_RESUME`. The game scene, HUD, and music manager respond to those events. To add React content to the right panel, provide `endContent` to `GameLayout` and have any event-driven component subscribe to and clean up its relevant `EventBus` listeners.
 
+The Endless game draws its grassy ground and lunar ceiling with Phaser graphics, so these visuals do not require additional image assets. Its title screen uses the same procedural approach for the moon, stars, and start button.
+
 ## Available Commands
 
 | Command               | Description                                                                                  |

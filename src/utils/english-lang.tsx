@@ -26,7 +26,7 @@ export const EnglishLang = {
   },
   endlessGame: {
     title: 'To the moon',
-    gameOver: 'Game over',
+    startPrompt: 'Start',
     hiScore: 'Hi-score:',
     currentScore: 'Current score:',
   },

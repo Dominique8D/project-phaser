@@ -1,4 +1,4 @@
-export const WORLD_HEIGHT = 3000;
+export const WORLD_HEIGHT = 100000;
 
 export const TOTAL_DIGITS = 5;
 export const MAX_SCORE = parseInt('9'.repeat(TOTAL_DIGITS));

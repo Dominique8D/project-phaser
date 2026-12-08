@@ -5,7 +5,6 @@ import {
   generatePowerups,
   getGameWorldPamaters,
   setupAudioManagers,
-  setupDebugLines,
 } from '../utils/game-utils';
 import { EventTypes } from '../EventTypes';
 import { CAM_SCROLL_SPEED, MAX_SCORE, WORLD_HEIGHT, ZONE_CONFIG } from '../utils/game-consts';
@@ -16,6 +15,7 @@ import { HUD_SCENE_ID, MAIN_GAME_ID } from '../../game-consts/game-consts';
 import { REG_HIGHSCORE, REG_PLAYER_X } from '../utils/registy-keys';
 import { SoundManager } from '../utils/sound-manager';
 import { MusicManager } from '../utils/music-manager';
+import { GAME_COLORS } from '../../theme/game-colors';
 
 export class Game extends Scene {
   camera!: Phaser.Cameras.Scene2D.Camera;
@@ -67,7 +67,7 @@ export class Game extends Scene {
     this.createPlayer(screenWidth);
     this.setupCamera(screenWidth, screenHeight);
     this.setupBackgroundShader();
-    setupDebugLines(this, screenWidth);
+    this.createWorldDecorations(screenWidth);
 
     this.orbGroup = this.add.group();
 
@@ -179,6 +179,65 @@ export class Game extends Scene {
     const initialTop = ZONE_CONFIG[0].colorTop as [number, number, number];
     const initialBottom = ZONE_CONFIG[0].colorBottom as [number, number, number];
     this.bgPipeline.setGradient(initialTop, initialBottom);
+  }
+
+  createWorldDecorations(screenWidth: number) {
+    const graphics = this.add.graphics().setDepth(-0.5);
+    const centerX = screenWidth / 2;
+
+    for (let layer = 0; layer < 9; layer += 1) {
+      const progress = layer / 8;
+      const width = screenWidth + 240 - layer * 24;
+      const height = 220 - layer * 16;
+      const alpha = 0.035 + progress * 0.025;
+      graphics.fillStyle(0xf4fbff, alpha);
+      graphics.fillEllipse(centerX, -10, width, height);
+    }
+
+    graphics.fillStyle(GAME_COLORS.endlessCeilingColor, 1);
+    graphics.beginPath();
+    graphics.moveTo(0, 0);
+    graphics.lineTo(screenWidth, 0);
+    graphics.lineTo(screenWidth, 18);
+    for (let x = screenWidth; x >= 0; x -= 16) {
+      const curve = 18 + Math.sin((x / screenWidth) * Math.PI) * 24;
+      graphics.lineTo(x, curve);
+    }
+    graphics.closePath();
+    graphics.fillPath();
+
+    graphics.fillStyle(GAME_COLORS.endlessGroundDarkColor, 1);
+    graphics.fillRect(0, WORLD_HEIGHT - 9, screenWidth, 9);
+    graphics.fillStyle(GAME_COLORS.endlessGroundColor, 1);
+    graphics.fillRect(0, WORLD_HEIGHT - 5, screenWidth, 5);
+
+    for (let x = 0; x < screenWidth; x += 12) {
+      const variation = (x * 7 + 11) % 17;
+      const height = 9 + variation;
+      const bladeColor =
+        variation > 10 ? GAME_COLORS.endlessGroundLightColor : GAME_COLORS.endlessGroundColor;
+
+      graphics.fillStyle(bladeColor, 1);
+      graphics.fillTriangle(
+        x,
+        WORLD_HEIGHT - 6,
+        x + 4,
+        WORLD_HEIGHT - 6 - height,
+        x + 9,
+        WORLD_HEIGHT - 6,
+      );
+      if (variation % 3 === 0) {
+        graphics.fillStyle(GAME_COLORS.endlessGroundLightColor, 1);
+        graphics.fillTriangle(
+          x + 5,
+          WORLD_HEIGHT - 6,
+          x + 9,
+          WORLD_HEIGHT - 10 - height * 0.6,
+          x + 12,
+          WORLD_HEIGHT - 6,
+        );
+      }
+    }
   }
 
   updateBackgroundColor(zone: number) {

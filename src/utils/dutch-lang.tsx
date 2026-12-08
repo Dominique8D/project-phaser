@@ -26,7 +26,7 @@ export const DutchLang = {
   },
   endlessGame: {
     title: 'Op naar de maan',
-    gameOver: 'Spel afgelopen',
+    startPrompt: 'Start',
     hiScore: 'Hoogste score:',
     currentScore: 'Huidige score:',
   },

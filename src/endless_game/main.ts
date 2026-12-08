@@ -1,5 +1,4 @@
 import { Boot } from './scenes/Boot';
-import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
 import { HUDScene } from './scenes/HUDScene';
@@ -16,7 +15,7 @@ const config: Phaser.Types.Core.GameConfig = {
   pixelArt: true,
   roundPixels: true,
   backgroundColor: GAME_COLORS.backgroundEndless,
-  scene: [Boot, Preloader, MainMenu, MainGame, GameOver, HUDScene],
+  scene: [Boot, Preloader, MainMenu, MainGame, HUDScene],
   physics: {
     default: 'arcade',
     arcade: {
