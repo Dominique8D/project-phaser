@@ -22,13 +22,7 @@ export const EnglishLang = {
     positionY: 'Vertical position',
   },
   gameRoutes: {
-    testGame: 'Testgame',
     endlessGame: 'To the moon',
-  },
-  testGame: {
-    title: 'Testgame',
-    gameOver: 'Game over',
-    message: 'Make something fun and share it with us:\nsupport@phaser.io',
   },
   endlessGame: {
     title: 'To the moon',

@@ -22,13 +22,7 @@ export const DutchLang = {
     positionY: 'Verticale positie',
   },
   gameRoutes: {
-    testGame: 'Testspel',
     endlessGame: 'Op naar de maan',
-  },
-  testGame: {
-    title: 'Testspel',
-    gameOver: 'Spel afgelopen',
-    message: 'Maak iets leuks en deel het met ons:\nsupport@phaser.io',
   },
   endlessGame: {
     title: 'Op naar de maan',

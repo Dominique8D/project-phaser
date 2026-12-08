@@ -1,7 +1,7 @@
 # Project Skills
 
-Workspace skills are stored under `.github/skills/` and provide task-specific implementation guidance.
+Project-specific skills are stored under `.github/skills/`. Use the matching skill when working in its area; it provides task-specific steps and conventions.
 
-- `ui-components-and-css-modules`: use when adding or changing React UI, controls, icons, accessible labels, or CSS Module styles.
+- [ui-components-and-css-modules](.github/skills/ui-components-and-css-modules/SKILL.md): use when adding or changing React UI, reusable controls, CSS Modules, icons, or accessible labels.
 
-See `.github/skills/ui-components-and-css-modules/SKILL.md` for the workflow and project conventions.
+Testing uses Vitest; see [AGENTS.md](AGENTS.md) for test and validation guidance.

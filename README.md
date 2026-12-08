@@ -9,7 +9,7 @@ In this repo Phaser 3 is used to add a playable webgame to a React page.
 - `src/components/icons/` contains the project's reusable SVG icons.
 - `src/theme/` contains theme state, CSS design tokens, and Phaser color tokens.
 - `src/utils/` contains Dutch and English translation resources.
-- `src/endless_game/` and `src/test_game/` contain the Phaser games and scenes.
+- `src/endless_game/` contains the Phaser game and scenes.
 
 The React interface uses CSS Modules and native HTML controls. Shared icon buttons and popover menus live in `src/components/`; avoid adding a component library for routine UI.
 
@@ -21,6 +21,16 @@ The React interface uses CSS Modules and native HTML controls. Shared icon butto
 - Keep Phaser color constants in `src/theme/game-colors.ts`. Send translated game text through the existing translation event flow.
 - Prefer `rem` and shared CSS variables over literal pixel dimensions. Phaser's logical canvas coordinates are an exception.
 
+## React Side Panels and Phaser Events
+
+`GameLayout` places a left and right React panel around the Phaser canvas. Its `startContent` prop fills the left panel, and `endContent` fills the right. The Endless page currently supplies `EndlessStartContent` on the left and leaves the right panel empty.
+
+The React and Phaser sides share the Endless game's `EventBus`. When a Phaser scene emits `SCENE_READY`, `usePhaserLifecycle` updates the active scene held by the React page and emits `UPDATE_TRANSLATIONS` back to Phaser. The left panel uses that active scene to show `ScoreComponent` only while the main game scene is running.
+
+`ScoreComponent` subscribes to `SCORE_UPDATED` and `HIGHSCORE_UPDATED`. The Phaser game emits score updates after increases, decreases, and resets; it emits a high-score update when a reset confirms a new record. The React component stores those values in state and renders them with translated labels. It removes its event listeners when it unmounts.
+
+The Endless page also listens for pointer input: clicking outside the Phaser canvas emits `GAME_PAUSE`, while clicking the canvas resumes a paused game with `GAME_RESUME`. The game scene, HUD, and music manager respond to those events. To add React content to the right panel, provide `endContent` to `GameLayout` and have any event-driven component subscribe to and clean up its relevant `EventBus` listeners.
+
 ## Available Commands
 
 | Command               | Description                                                                                  |
@@ -30,6 +40,7 @@ The React interface uses CSS Modules and native HTML controls. Shared icon butto
 | `npm run build`       | Create a production build in the `dist` folder with logging via `log.js`                     |
 | `npm run dev-nolog`   | Launch a development server without sending anonymous data (skips `log.js`)                  |
 | `npm run build-nolog` | Create a production build without sending anonymous data (skips `log.js`)                    |
+| `npm test`            | Run the Vitest test suite                                                                    |
 | `npm run deploy`      | Build the project and publish the `dist` folder to GitHub Pages                              |
 
 ## Agent Guidance

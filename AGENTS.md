@@ -1,9 +1,30 @@
-# Project Agent Instructions
+# Agent Instructions
 
-- Keep changes scoped to the requested behavior and follow existing React, Phaser, and TypeScript patterns.
-- Use CSS Modules for component styling. Prefer shared CSS variables in `src/global.css`; avoid one-off pixel sizes, color literals, shadows, or inline styles.
+Keep changes scoped to the request and follow the existing React, Phaser, and TypeScript patterns.
+
+## React UI
+
+- Style components with adjacent CSS Modules and reuse shared variables from `src/global.css`.
 - Reuse `IconButton`, `IconLink`, and `PopoverMenu` before adding another control abstraction.
-- Add icons as named SVG components in `src/components/icons/`. Do not use Unicode characters or emoji as icon substitutes.
-- Never hardcode user-facing or accessible text in components or Phaser scenes. Add keys to both Dutch and English translation resources.
-- Keep Phaser-specific color constants in `src/theme/game-colors.ts` and use the translation event bus for visible scene text.
-- Run `npm run build-nolog` after changes. Do not start or leave a development server running unless requested.
+- Add named SVG icons under `src/components/icons/`; do not use Unicode or emoji as icons.
+- Put user-facing text and accessible labels in both Dutch and English resources under `src/utils/`.
+
+## Phaser
+
+- The active game is in `src/endless_game/`, with its React page in `src/pages/endless.tsx`.
+- Register game routes in `src/config/game-config.ts`.
+- Keep Phaser color constants in `src/theme/game-colors.ts` and send visible scene text through the translation event bus.
+
+## Tests
+
+- Add focused Vitest tests beside the code they cover, using `.test.ts` or `.test.tsx` filenames.
+- Run them with `npm test`.
+
+## Documentation
+
+- When adding, changing, or removing a feature, update the README or the most relevant project documentation to describe the current behavior.
+
+## Validation
+
+- Run `npm run build-nolog` after changes.
+- Do not start or leave a development server running unless requested.
