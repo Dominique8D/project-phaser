@@ -59,11 +59,11 @@ const VolumeControl = ({ label, value, onChange }: VolumeControlProps) => {
 };
 
 const AudioManager = () => {
-  const [open, setOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = React.useState(false);
   const [musicVolume, setMusicVolumeState] = React.useState(getMusicVolume());
   const [sfxVolume, setSfxVolumeState] = React.useState(getSfxVolume());
   const { t } = useLangTranslation('common');
-  const closeMenu = React.useCallback(() => setOpen(false), []);
+  const closeMenu = React.useCallback(() => setIsOpen(false), []);
 
   const handleMusicChange = (v: number) => {
     setMusicVolumeState(v);
@@ -80,14 +80,14 @@ const AudioManager = () => {
       id='audio-menu'
       label={t('audioSettings')}
       variant='audio'
-      open={open}
+      isOpen={isOpen}
       onClose={closeMenu}
       trigger={
         <IconButton
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setIsOpen((wasOpen) => !wasOpen)}
           label={t('audioSettings')}
           aria-controls='audio-menu'
-          aria-expanded={open}
+          aria-expanded={isOpen}
         >
           <MusicIcon />
         </IconButton>

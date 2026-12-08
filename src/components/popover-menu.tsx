@@ -4,18 +4,18 @@ import styles from './popover-menu.module.css';
 type PopoverMenuProps = {
   id: string;
   label: string;
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
-  variant: 'audio' | 'language';
+  variant: 'audio' | 'language' | 'manual';
   trigger: ReactNode;
   children: ReactNode;
 };
 
-const PopoverMenu = ({ id, label, open, onClose, variant, trigger, children }: PopoverMenuProps) => {
+const PopoverMenu = ({ id, label, isOpen, onClose, variant, trigger, children }: PopoverMenuProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!isOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) onClose();
@@ -30,12 +30,12 @@ const PopoverMenu = ({ id, label, open, onClose, variant, trigger, children }: P
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onClose, open]);
+  }, [onClose, isOpen]);
 
   return (
-    <div className={styles.container} ref={containerRef}>
+    <div className={styles.container} data-variant={variant} ref={containerRef}>
       {trigger}
-      {open && (
+      {isOpen && (
         <div className={styles.menu} data-variant={variant} id={id} role='group' aria-label={label}>
           {children}
         </div>

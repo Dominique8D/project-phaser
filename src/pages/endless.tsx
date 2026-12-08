@@ -7,6 +7,7 @@ import EndlessStartContent from './endless-components.tsx/endless-start-content'
 import { EventBus } from '../endless_game/EventBus';
 import { EventTypes } from '../endless_game/EventTypes';
 import { MAIN_GAME_ID } from '../game-consts/game-consts';
+import EndlessEndContent from './endless-components.tsx/endless-end-content';
 
 const EndlessGamePage = () => {
   const { t } = useLangTranslation('endlessGame');
@@ -55,6 +56,7 @@ const EndlessGamePage = () => {
     <GameLayout
       title={gameTranslations.title}
       startContent={<EndlessStartContent scene={activeScene} />}
+      endContent={<EndlessEndContent scene={activeScene} />}
     >
       <EndlessGame
         ref={phaserRef}

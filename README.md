@@ -17,13 +17,15 @@ The React interface uses CSS Modules and native HTML controls. Shared icon butto
 
 - Use CSS Modules for component styles and the variables in `src/global.css` for colors, spacing, sizes, and shadows.
 - Use `IconButton`, `IconLink`, and `PopoverMenu` for repeated controls. Add vector icons to `src/components/icons/` instead of using text glyphs as icons.
+- Name boolean variables and props with a boolean prefix, such as `isOpen`, `hasBeenOpened`, or `canBeOpened`.
 - Put user-visible strings and accessible labels in both `src/utils/dutch-lang.tsx` and `src/utils/english-lang.tsx`.
+- For formatted translations, use `<strong>`, `<accent>`, and `<warning>` tags with `Trans`; keep the text in both language resources.
 - Keep Phaser color constants in `src/theme/game-colors.ts`. Send translated game text through the existing translation event flow.
 - Prefer `rem` and shared CSS variables over literal pixel dimensions. Phaser's logical canvas coordinates are an exception.
 
 ## React Side Panels and Phaser Events
 
-`GameLayout` places a left and right React panel around the Phaser canvas. Its `startContent` prop fills the left panel, and `endContent` fills the right. The Endless page currently supplies `EndlessStartContent` on the left and leaves the right panel empty.
+`GameLayout` places a left and right React panel around the Phaser canvas. Its `startContent` prop fills the left panel, and `endContent` fills the right. During the main Endless game, the right panel shows a manual popover with translated, paginated instructions. The trigger toggles the popover, and clicking outside it or pressing Escape closes it.
 
 The React and Phaser sides share the Endless game's `EventBus`. When a Phaser scene emits `SCENE_READY`, `usePhaserLifecycle` updates the active scene held by the React page and emits `UPDATE_TRANSLATIONS` back to Phaser. The left panel uses that active scene to show `ScoreComponent` only while the main game scene is running.
 
