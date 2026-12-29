@@ -49,6 +49,22 @@ When the player lands on the ground or hits the ceiling, the game stops the musi
 | `npm test`            | Run the Vitest test suite                                                                    |
 | `npm run deploy`      | Build the project and publish the `dist` folder to GitHub Pages                              |
 
+## OpenCode in GitHub Codespaces
+
+Start OpenCode from this project's Codespace terminal:
+
+```sh
+npm run opencode
+```
+
+On first use, connect a provider with `/connect` and choose a model with
+`/models`. The built-in Plan and Build agents are available through `/agents`
+or `Shift+Tab`.
+
+OpenCode reads project instructions from [AGENTS.md](AGENTS.md) and task
+workflows from
+[.opencode/skills/project-workflows/SKILL.md](.opencode/skills/project-workflows/SKILL.md).
+
 ## Agent Guidance
 
-See [AGENTS.md](AGENTS.md) for workspace-specific contribution instructions and [SKILLS.md](SKILLS.md) for the available project skill.
+See [AGENTS.md](AGENTS.md) for workspace-specific contribution instructions and [SKILLS.md](SKILLS.md) for the available project skills.
