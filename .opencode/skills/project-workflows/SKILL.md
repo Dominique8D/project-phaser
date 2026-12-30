@@ -3,6 +3,8 @@ name: project-workflows
 description: Use when changing this project's React UI, translations, Phaser scenes, tests, or project documentation.
 ---
 
+# Project Workflows
+
 ## React UI
 
 1. Reuse `IconButton`, `IconLink`, and `PopoverMenu` from `src/components/`.
@@ -16,6 +18,7 @@ description: Use when changing this project's React UI, translations, Phaser sce
 1. Put user-facing text and accessible labels in both `src/utils/dutch-lang.tsx` and `src/utils/english-lang.tsx`.
 2. Use the existing translation and event-bus patterns instead of hardcoded visible copy.
 3. For visible Phaser scene text, use the existing translation event flow.
+4. For translation tasks, use the `translation` skill and follow its review workflow.
 
 ## Phaser
 

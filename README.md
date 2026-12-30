@@ -61,10 +61,43 @@ On first use, connect a provider with `/connect` and choose a model with
 `/models`. The built-in Plan and Build agents are available through `/agents`
 or `Shift+Tab`.
 
-OpenCode reads project instructions from [AGENTS.md](AGENTS.md) and task
-workflows from
-[.opencode/skills/project-workflows/SKILL.md](.opencode/skills/project-workflows/SKILL.md).
+OpenCode reads project instructions from [AGENTS.md](AGENTS.md) and project
+skills from `.opencode/skills/`. GitHub Copilot uses the matching
+`.github/skills/` copies and can select custom agents from `.github/agents/`.
 
 ## Agent Guidance
 
-See [AGENTS.md](AGENTS.md) for workspace-specific contribution instructions and [SKILLS.md](SKILLS.md) for the available project skills.
+See [AGENTS.md](AGENTS.md) for workspace-specific contribution instructions and
+[SKILLS.md](SKILLS.md) for the available project skills and their client paths.
+
+## Implementation Modes
+
+This repository includes an `implementation-modes` custom agent for GitHub
+Copilot and OpenCode. Select it from the agent picker in Copilot Chat, or use
+`/agents` in OpenCode. It defines three ways to work:
+
+- **Handle it:** investigate, implement, and run relevant checks without
+  pausing for routine decisions. Ask when requirements are materially unclear
+  or an action needs explicit approval.
+- **Collaborate:** implement clear, bounded work and validate it. Pause for
+  significant design choices, scope changes, or consequential actions.
+- **Guide me:** inspect the task and provide an ordered, repository-specific
+  plan without editing files or running state-changing commands.
+
+After selecting the agent, name the mode in your request. For example:
+
+```text
+Handle it: Add a translated pause control to the Endless game.
+Collaborate: Add a settings panel. Ask me before choosing the panel layout.
+Guide me: Show me how to add a translated Phaser scene label.
+```
+
+If no mode is named, the agent asks you to choose and suggests **Collaborate**
+as the recommended default; it does not select a mode for you. Mode choices
+and confirmations use consistent markers: 🔵 **Handle it**, 🟣 **Collaborate**,
+and 🟢 **Guide me**. The mode names are instructions interpreted by the
+selected agent, not separate permission settings. You can change modes in a
+later request or for a specific step. All modes require explicit approval
+before committing, pushing, deploying, publishing, or destructive actions.
+A selection confirmation is formatted without parentheses, for example
+`🟣 Collaborate selected`.
