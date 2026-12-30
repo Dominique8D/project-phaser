@@ -11,6 +11,7 @@ export const GAME_COLORS = {
   endlessGroundDustDarkGrayColor: 0x4d4d4d,
   endlessGroundDustBrownColor: 0x795b43,
   endlessCloudDecorationColor: 0xf4fbff,
+  endlessWindColor: 0xdaf6ff,
   endlessCeilingColor: 0xf3f5fa,
   endlessCeilingHighlightColor: 0xffffff,
   endlessCeilingDebrisLightGrayColor: 0xd9dce1,

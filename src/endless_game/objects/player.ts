@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { EventTypes } from '../EventTypes';
 import { EventBus } from '../EventBus';
 import { MAX_FALL_SPEED } from '../utils/game-consts';
+import { getFallWindStrength } from '../utils/fall-wind';
 
 enum PlayerState {
   Idle = 'idle',
@@ -24,6 +25,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   firstUpdateDone: boolean = false;
   private lastAirborneVerticalSpeed: number = 0;
   private springLaunchPending: boolean = false;
+  private wasPlummeting: boolean = false;
+
+  get isFalling(): boolean {
+    return this.currentState === PlayerState.Fall;
+  }
 
   wasOnGround: boolean = false;
   wasOnCeiling: boolean = false;
@@ -79,6 +85,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
     this.updateGravityFlipLogic();
     this.updateState();
+    this.updatePlummetState();
   }
 
   private isOnSurface(): boolean {
@@ -159,8 +166,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private emitImpact(eventType: string) {
     const impact: PlayerImpact = {
       verticalSpeed: this.lastAirborneVerticalSpeed,
-      isSpringLanding:
-        eventType === EventTypes.PLAYER_LANDED && this.springLaunchPending,
+      isSpringLanding: eventType === EventTypes.PLAYER_LANDED && this.springLaunchPending,
     };
     this.lastAirborneVerticalSpeed = 0;
     if (eventType === EventTypes.PLAYER_LANDED) this.springLaunchPending = false;
@@ -184,6 +190,19 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.currentState = newState;
       this.updateSprite();
     }
+  }
+
+  private updatePlummetState() {
+    const { plummetStrength } = getFallWindStrength(
+      this.isFalling,
+      this.bodyRef.velocity.y,
+      this.maxFallSpeed,
+    );
+    const isPlummeting = plummetStrength > 0;
+    if (isPlummeting === this.wasPlummeting) return;
+
+    this.wasPlummeting = isPlummeting;
+    EventBus.emit(isPlummeting ? EventTypes.PLAYER_PLUMMET : EventTypes.PLAYER_PLUMMET_END);
   }
 
   updateSprite() {

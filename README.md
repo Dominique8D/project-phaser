@@ -37,6 +37,8 @@ The Endless game draws its grassy ground and lunar ceiling with Phaser graphics,
 
 When the player lands on the ground or hits the ceiling, the game stops the music and scales the camera shake and particle effects by the player's vertical speed just before impact. Low-speed spring landings use a minimal shake; hard falls after a spring scale with impact speed. The existing landing sound effect still plays, and music starts again on the next jump. Both impacts create colored debris in front of a soft gray dust cloud. The background extends beyond the viewport so shakes do not reveal the canvas color, and the ground and ceiling extend past the edges to hide their ends.
 
+Animated vertical wind streaks move close along both sides and above the player while falling, growing longer and brighter with vertical speed. At 70% of maximum fall speed, the game enters plummet mode: the effect intensifies and the wind sound loops until the player slows down or stops falling.
+
 ## Available Commands
 
 | Command               | Description                                                                                  |

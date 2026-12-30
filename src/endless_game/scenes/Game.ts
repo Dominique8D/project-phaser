@@ -121,6 +121,7 @@ export class Game extends Scene {
 
   update(delta: number) {
     this.player.update(this.pointer);
+    this.particleManager.updateFallWind(this.player, delta);
     this.playerHeightTracker.update(this.player.y);
     this.camera.scrollY -= CAM_SCROLL_SPEED * (delta / 1000);
     this.registry.set(REG_PLAYER_X, this.player.x);

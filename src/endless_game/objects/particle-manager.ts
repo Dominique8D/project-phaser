@@ -1,6 +1,7 @@
 import { GAME_COLORS } from '../../theme/game-colors';
 import type { Player } from './player';
 import { getImpactSpeedRatio } from '../utils/impact-shake';
+import { FALL_WIND_CONFIG, getFallWindStrength } from '../utils/fall-wind';
 
 const IMPACT_EFFECT = {
   minimumVisualScale: 0.4,
@@ -35,10 +36,7 @@ const IMPACT_EFFECT = {
   ground: {
     particleAngle: { min: 220, max: 320 },
     dustAngle: { min: 235, max: 305 },
-    debrisColors: [
-      GAME_COLORS.endlessGroundLightColor,
-      GAME_COLORS.endlessGroundDebrisBrownColor,
-    ],
+    debrisColors: [GAME_COLORS.endlessGroundLightColor, GAME_COLORS.endlessGroundDebrisBrownColor],
     dustColors: [
       GAME_COLORS.endlessGroundDustDarkGrayColor,
       GAME_COLORS.endlessGroundDustBrownColor,
@@ -58,8 +56,137 @@ const IMPACT_EFFECT = {
 };
 
 export class ParticleManager {
+  private readonly fallWindGraphics: Phaser.GameObjects.Graphics;
+  private readonly windStreakRandomness: number[];
+  private fallWindOffset = 0;
+
   constructor(private readonly scene: Phaser.Scene) {
     this.createParticleTextures();
+    this.fallWindGraphics = this.scene.add.graphics().setDepth(-0.25);
+    this.windStreakRandomness = Array.from(
+      {
+        length:
+          FALL_WIND_CONFIG.sideStreakOffsets.length + FALL_WIND_CONFIG.aboveStreakOffsets.length,
+      },
+      () => Math.random(),
+    );
+  }
+
+  updateFallWind(player: Player, delta: number) {
+    this.fallWindGraphics.clear();
+
+    const { speedRatio, plummetStrength } = getFallWindStrength(
+      player.isFalling,
+      player.bodyRef.velocity.y,
+      player.maxFallSpeed,
+    );
+    if (speedRatio === 0) return;
+
+    this.fallWindOffset =
+      (this.fallWindOffset +
+        delta *
+          (FALL_WIND_CONFIG.animationBaseRate + speedRatio * FALL_WIND_CONFIG.animationSpeedRate)) %
+      FALL_WIND_CONFIG.maximumSpeedRatio;
+
+    const streakLength =
+      player.displayHeight *
+      (FALL_WIND_CONFIG.streakBaseLengthRatio +
+        speedRatio * FALL_WIND_CONFIG.streakSpeedLengthScale +
+        plummetStrength * FALL_WIND_CONFIG.plummetStreakLengthBonus);
+
+    for (let index = 0; index < FALL_WIND_CONFIG.sideStreakOffsets.length; index += 1) {
+      const phase =
+        (this.fallWindOffset + index / FALL_WIND_CONFIG.sideStreakOffsets.length) %
+        FALL_WIND_CONFIG.maximumSpeedRatio;
+      const x = player.x + FALL_WIND_CONFIG.sideStreakOffsets[index] * player.displayWidth;
+      const centerY =
+        player.y +
+        (phase - FALL_WIND_CONFIG.centeredPhaseOffset) *
+          player.displayHeight *
+          FALL_WIND_CONFIG.verticalTravelRatio;
+      const halfStreakLength = streakLength * FALL_WIND_CONFIG.halfLengthScale;
+      this.drawFallWindStreak(
+        player.displayWidth,
+        x,
+        centerY - halfStreakLength,
+        centerY + halfStreakLength,
+        phase,
+        speedRatio,
+        plummetStrength,
+        this.windStreakRandomness[index],
+        FALL_WIND_CONFIG.sideSquiggleAmplitudeScale,
+      );
+    }
+
+    for (let index = 0; index < FALL_WIND_CONFIG.aboveStreakOffsets.length; index += 1) {
+      const phase =
+        (this.fallWindOffset + index / FALL_WIND_CONFIG.aboveStreakOffsets.length) %
+        FALL_WIND_CONFIG.maximumSpeedRatio;
+      const x = player.x + FALL_WIND_CONFIG.aboveStreakOffsets[index] * player.displayWidth;
+      const headGap =
+        FALL_WIND_CONFIG.aboveHeadGapRatio + phase * FALL_WIND_CONFIG.aboveVerticalTravelRatio;
+      const endY =
+        player.y - player.displayHeight * (FALL_WIND_CONFIG.playerHalfHeightRatio + headGap);
+
+      this.drawFallWindStreak(
+        player.displayWidth,
+        x,
+        endY - streakLength * FALL_WIND_CONFIG.aboveStreakLengthScale,
+        endY,
+        phase,
+        speedRatio,
+        plummetStrength,
+        this.windStreakRandomness[FALL_WIND_CONFIG.sideStreakOffsets.length + index],
+        FALL_WIND_CONFIG.aboveSquiggleAmplitudeScale,
+      );
+    }
+  }
+
+  private drawFallWindStreak(
+    playerWidth: number,
+    x: number,
+    startY: number,
+    endY: number,
+    phase: number,
+    speedRatio: number,
+    plummetStrength: number,
+    randomness: number,
+    squiggleAmplitudeScale: number,
+  ) {
+    const alpha =
+      (FALL_WIND_CONFIG.alphaBase +
+        speedRatio * FALL_WIND_CONFIG.alphaSpeedScale +
+        plummetStrength * FALL_WIND_CONFIG.plummetAlphaBonus) *
+      (FALL_WIND_CONFIG.phaseAlphaMinimum + phase * FALL_WIND_CONFIG.phaseAlphaRange);
+
+    this.fallWindGraphics.lineStyle(
+      FALL_WIND_CONFIG.lineBaseWidth +
+        speedRatio * FALL_WIND_CONFIG.lineSpeedWidthScale +
+        plummetStrength * FALL_WIND_CONFIG.plummetLineWidthBonus,
+      GAME_COLORS.endlessWindColor,
+      alpha,
+    );
+    this.fallWindGraphics.beginPath();
+    this.fallWindGraphics.moveTo(x, startY);
+
+    const wiggleAmplitude =
+      playerWidth *
+      (FALL_WIND_CONFIG.squiggleBaseAmplitudeWidthRatio +
+        randomness * FALL_WIND_CONFIG.squiggleRandomAmplitudeWidthRatio) *
+      squiggleAmplitudeScale;
+    const wiggleFrequency =
+      FALL_WIND_CONFIG.squiggleBaseFrequency +
+      randomness * FALL_WIND_CONFIG.squiggleRandomFrequencyRange;
+
+    for (let segment = 1; segment <= FALL_WIND_CONFIG.squiggleSegmentCount; segment += 1) {
+      const progress = segment / FALL_WIND_CONFIG.squiggleSegmentCount;
+      const squiggleX =
+        x + Math.sin((progress * wiggleFrequency + phase) * Math.PI * 2) * wiggleAmplitude;
+      const y = startY + (endY - startY) * progress;
+      this.fallWindGraphics.lineTo(squiggleX, y);
+    }
+
+    this.fallWindGraphics.strokePath();
   }
 
   emitGroundImpact(player: Player, impactSpeed: number, maxImpactSpeed: number) {
@@ -79,10 +206,7 @@ export class ParticleManager {
 
     const { width, height } = IMPACT_EFFECT.dust.textureSize;
     this.createTexture(IMPACT_EFFECT.dust.texture, width, height, (graphics) => {
-      graphics.fillStyle(
-        GAME_COLORS.endlessCeilingHighlightColor,
-        IMPACT_EFFECT.dust.textureAlpha,
-      );
+      graphics.fillStyle(GAME_COLORS.endlessCeilingHighlightColor, IMPACT_EFFECT.dust.textureAlpha);
       IMPACT_EFFECT.dust.cloudPuffs.forEach(({ x, y, width: puffWidth, height: puffHeight }) => {
         graphics.fillEllipse(x, y, puffWidth, puffHeight);
       });
@@ -113,8 +237,7 @@ export class ParticleManager {
     if (impactStrength === 0) return;
 
     const visualScale =
-      IMPACT_EFFECT.minimumVisualScale +
-      (1 - IMPACT_EFFECT.minimumVisualScale) * impactStrength;
+      IMPACT_EFFECT.minimumVisualScale + (1 - IMPACT_EFFECT.minimumVisualScale) * impactStrength;
     const debrisSpeedScale =
       IMPACT_EFFECT.minimumDebrisSpeedScale +
       (1 - IMPACT_EFFECT.minimumDebrisSpeedScale) * impactStrength;
